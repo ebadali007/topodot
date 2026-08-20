@@ -1,0 +1,13 @@
+# Node & OS junk
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.rar
+*.zip
+.env
+.env.local
+dist/
+build/
+
+vendor/
