@@ -1,255 +1,1691 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/images/topodot-favicon.png">
-    <title>TopoDot</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
-        crossorigin="anonymous">
-        <!-- <link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css"> -->
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopoDOT® — High-Density LiDAR Point-Cloud Extraction &amp; Digital Twin Engineering</title>
+  <meta name="description" content="TopoDOT® transforms massive LAS, LAZ, and E57 LiDAR point clouds into survey-grade CAD breaklines, rail geometries, and Civil 3D / MicroStation digital twins." />
+  <link rel="icon" type="image/png" href="./images/topodot-favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #060A10;
+      --obsidian-2: #0D1420;
+      --line-dark: rgba(0, 240, 255, 0.16);
+      --line-subtle: rgba(243, 246, 249, 0.12);
+      --cyan: #00F0FF;
+      --amber: #FFB800;
+      --paper: #F3F6F9;
+      --paper-2: #E5ECF2;
+      --ink-light: #F3F6F9;
+      --ink-muted: #8FA3B8;
+      --ink-dark: #0A111A;
+      --ink-dark-muted: #46586C;
+      --font-sans: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--obsidian);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: clip;
+      background: var(--obsidian);
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .eyebrow.dark { color: #006E78; }
+
+    .eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    /* NAV */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(6, 10, 16, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand img { height: 34px; width: auto; object-fit: contain; }
+
+    .datum-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      border: 1px solid var(--line-dark);
+      padding: 4px 10px;
+      background: rgba(0, 240, 255, 0.05);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: var(--obsidian);
+    }
+
+    .btn-cyan:hover {
+      background: #4DF5FF;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.28);
+    }
+
+    .btn-ghost {
+      border-color: var(--line-subtle);
+      background: rgba(13, 20, 32, 0.65);
+      color: var(--ink-light);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--line-subtle);
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 76px 0 0 0;
+      z-index: 55;
+      background: var(--obsidian);
+      padding: 32px 24px;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      font-size: 24px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--line-subtle);
+      padding-bottom: 14px;
+    }
+
+    /* HERO WITH THREE.JS POINT CLOUD */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 112px 0 64px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    #lidarStage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 72% 46%, rgba(0, 240, 255, 0.06), transparent 52%),
+        linear-gradient(90deg, rgba(6, 10, 16, 0.94) 0%, rgba(6, 10, 16, 0.78) 48%, rgba(6, 10, 16, 0.25) 100%),
+        linear-gradient(180deg, rgba(6, 10, 16, 0.4) 0%, transparent 25%, rgba(6, 10, 16, 0.88) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.75fr);
+      gap: 32px;
+      align-items: end;
+      width: 100%;
+    }
+
+    .hero-title {
+      font-size: clamp(2.85rem, 6.2vw, 5.5rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin: 20px 0 24px;
+    }
+
+    .line-mask { display: block; overflow: hidden; }
+    .line-mask > span { display: block; }
+
+    .hero-title .cyan { color: var(--cyan); }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.25vw, 1.15rem);
+      color: var(--ink-muted);
+      max-width: 50ch;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hero-hud {
+      justify-self: end;
+      width: 100%;
+      max-width: 340px;
+      border: 1px solid var(--line-dark);
+      background: rgba(6, 10, 16, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--cyan);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      color: var(--ink-muted);
+    }
+
+    .hud-row strong { color: var(--ink-light); }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 7px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      border-color: var(--cyan);
+      color: var(--obsidian);
+      background: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* BANDS */
+    .band-dark {
+      background: var(--obsidian);
+      color: var(--ink-light);
+      padding: clamp(72px, 8vw, 118px) 0;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .band-paper {
+      background: var(--paper);
+      color: var(--ink-dark);
+      padding: clamp(72px, 8vw, 118px) 0;
+      border-bottom: 1px solid #C9D5E0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-top: 12px;
+    }
+
+    .section-sub {
+      max-width: 46ch;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .band-paper .section-sub { color: var(--ink-dark-muted); }
+
+    /* BEFORE / AFTER COMPARISON SLIDER */
+    .compare-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .compare-tab {
+      padding: 10px 16px;
+      border: 1px solid var(--line-subtle);
+      background: var(--obsidian-2);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .compare-tab.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8.8;
+      border: 1px solid var(--line-dark);
+      overflow: hidden;
+      background: #04070B;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .layer-raw img {
+      filter: grayscale(0.85) contrast(1.2) brightness(0.95);
+    }
+
+    .layer-extracted {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .layer-extracted img {
+      filter: saturate(1.25) contrast(1.18) brightness(1.12);
+    }
+
+    .cad-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 16px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(6, 10, 16, 0.85);
+      border: 1px solid var(--line-subtle);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .compare-tag.left { left: 16px; color: var(--ink-light); }
+    .compare-tag.right { right: 16px; color: var(--cyan); border-color: var(--cyan); }
+
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.75);
+      z-index: 6;
+      cursor: ew-resize;
+      transform: translateX(-1px);
+    }
+
+    .handle-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: var(--obsidian);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+    }
+
+    .compare-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* 4-STAGE SCROLLYTELLING (CRISP SURVEY PAPER) */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(32px, 5vw, 68px);
+      align-items: start;
+    }
+
+    .workflow-sticky {
+      position: sticky;
+      top: 100px;
+      border: 1px solid #BDCAD6;
+      background: #fff;
+      padding: 28px;
+    }
+
+    .workflow-sticky-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #006E78;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #DDE5EC;
+      margin-bottom: 18px;
+    }
+
+    .workflow-diagram {
+      background: var(--paper);
+      border: 1px solid #DDE5EC;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .workflow-diagram img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .stage-telemetry {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .stage-telemetry div {
+      background: var(--paper);
+      padding: 12px;
+      border: 1px solid #DDE5EC;
+    }
+
+    .stage-telemetry dt { font-size: 10px; color: var(--ink-dark-muted); text-transform: uppercase; }
+    .stage-telemetry dd { font-size: 15px; font-weight: 600; color: var(--ink-dark); margin-top: 3px; }
+
+    .stage-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stage-card {
+      border: 1px solid #C9D5E0;
+      background: #fff;
+      padding: 28px;
+      cursor: pointer;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stage-card.active {
+      border-color: var(--ink-dark);
+      box-shadow: 6px 6px 0 var(--cyan);
+      transform: translate(-2px, -2px);
+    }
+
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #006E78;
+      text-transform: uppercase;
+    }
+
+    .stage-card h3 {
+      font-size: 1.45rem;
+      margin: 8px 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .stage-card p {
+      font-size: 14.5px;
+      color: var(--ink-dark-muted);
+      margin-bottom: 14px;
+    }
+
+    .stage-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stage-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      background: var(--paper-2);
+      color: var(--ink-dark);
+    }
+
+    /* SPECS MATRIX */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid #B8C6D4;
+      border-left: 1px solid #B8C6D4;
+      margin-top: 56px;
+      background: #fff;
+    }
+
+    .spec-box {
+      padding: 26px;
+      border-right: 1px solid #B8C6D4;
+      border-bottom: 1px solid #B8C6D4;
+    }
+
+    .spec-box .val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .spec-box .lbl {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #006E78;
+    }
+
+    .spec-box p {
+      font-size: 13px;
+      color: var(--ink-dark-muted);
+      margin-top: 8px;
+    }
+
+    /* ROI CALCULATOR */
+    .roi-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      border: 1px solid var(--line-dark);
+      background: var(--obsidian-2);
+    }
+
+    .roi-controls {
+      padding: clamp(28px, 4vw, 44px);
+      border-right: 1px solid var(--line-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .roi-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .roi-group .val { color: var(--amber); font-size: 16px; font-weight: 600; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(243, 246, 249, 0.16);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--cyan);
+      border: 2px solid var(--obsidian);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 0;
+      background: var(--cyan);
+      border: 2px solid var(--obsidian);
+      cursor: pointer;
+    }
+
+    .density-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .density-btn {
+      padding: 12px 10px;
+      border: 1px solid var(--line-subtle);
+      background: var(--obsidian);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .density-btn.active {
+      border-color: var(--amber);
+      color: var(--obsidian);
+      background: var(--amber);
+      font-weight: 600;
+    }
+
+    .roi-output {
+      padding: clamp(28px, 4vw, 44px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .roi-big {
+      font-size: clamp(2.6rem, 4.4vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--cyan);
+      margin-top: 8px;
+    }
+
+    .bar-compare {
+      display: grid;
+      gap: 14px;
+      padding: 20px 0;
+      border-top: 1px solid var(--line-subtle);
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: rgba(243, 246, 249, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* DEMO FORM */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(32px, 5vw, 68px);
+      align-items: start;
+    }
+
+    .demo-card {
+      border: 1px solid #C9D5E0;
+      background: #fff;
+      padding: clamp(26px, 4vw, 40px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dark);
+    }
+
+    .field input, .field select, .field textarea {
+      padding: 12px 14px;
+      border: 1px solid #B8C6D4;
+      background: var(--paper);
+      color: var(--ink-dark);
+      font-size: 14px;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--ink-dark);
+      background: #fff;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      background: var(--obsidian-2);
+      color: var(--ink-light);
+      border: 1px solid var(--cyan);
+      border-left-width: 5px;
+      padding: 16px 20px;
+      max-width: 360px;
+      transform: translateY(140%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      font-size: 14px;
+    }
+
+    .toast.show { transform: translateY(0); }
+    .toast strong { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--cyan); margin-bottom: 4px; }
+
+    /* FOOTER */
+    .site-footer {
+      background: #04070B;
+      color: var(--ink-muted);
+      padding: 60px 0 34px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-light);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul { list-style: none; display: grid; gap: 10px; font-size: 14px; }
+    .footer-col a:hover { color: var(--cyan); }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 22px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-content, .workflow-grid, .roi-shell, .demo-layout { grid-template-columns: 1fr; }
+      .hero-hud { justify-self: start; max-width: 420px; }
+      .roi-controls { border-right: none; border-bottom: 1px solid var(--line-dark); }
+      .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workflow-sticky { position: static; }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links, .datum-pill, .nav-inner > .btn { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .density-grid, .form-grid, .specs-grid, .footer-grid { grid-template-columns: 1fr; }
+      .compare-stage { aspect-ratio: 4 / 3; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
-<body class="body-sec">
-    <header class="header">
-        <div class="cont-widh">
-            <div class="main-nav">
-                <nav class="navbar navbar-expand-sm navbar-dark main-navbar">
-                    <a class="navbar-brand" href="index.html"><img src="images/TopoDOT Logo.png" alt=""></a>
-                    <button class="navbar-toggler d-lg-none" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#collapsibleNavId"
-                        aria-controls="collapsibleNavId" aria-expanded="false"
-                        aria-label="Toggle navigation"></button>
-                    <div class="collapse navbar-collapse" id="collapsibleNavId">
-                        <ul class="navbar-nav ms-auto mt-2 mt-lg-0 main-nav-list">
-                            <li class="nav-item">
-                                <a class="nav-link active" href="#"
-                                    aria-current="page">About Us <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Contact <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Applications <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Pricing <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Why TopoDOT? <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">TopoShare <img class="line-01" src="images/line-2_03.png" alt=""></a>
-                            </li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#"
-                                    id="dropdownId" data-bs-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false">Resources</a>
-                                <div class="dropdown-menu"
-                                    aria-labelledby="dropdownId">
-                                    <a class="dropdown-item" href="page2.html">Page 2</a>
-                                    <a class="dropdown-item" href="page3.html">Page 3</a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-                <img class="big-line-01" src="images/big-line-03_03.png" alt="">
-            </div>
-        <div class="banner-sec">
-           <h1 class="main-heading">Welcome to the topodot community</h1>
-        </div>
-     </div>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="TopoDOT Home">
+        <img src="./images/TopoDOT Logo.png" alt="TopoDOT" />
+        <span class="datum-pill">LAS 1.4 · ±1.8mm</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#compare">Extraction Lab</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#roi">ROI Engine</a></li>
+          <li><a href="#demo">Demo</a></li>
+        </ul>
+      </nav>
+      <a href="#demo" class="btn btn-cyan">Request Demo</a>
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-    </header>
-    <!-- end of header section -->
-    <main>
-        <div class="about-sec">
-            <div class="cont-widh">
-                <div class="row justify-content-center align-items-center g-2">
-                    <div class="col-lg-6">
-                        <div class="partgraph">
-                            <p>The TopoDot Process is proven to establish the foundation of a
-                                successful LiDAR extraction program through well documented
-                                processes and workflows; including all aspects from data
-                                management, assessment, extraction, QAQC and final
-                                deliverables.</p>
-                            <p>Your on-line, self-paced training journey is designed around short
-                                and focused video content, allowing you to quickly become familiar
-                                with and retain TopoDot knowledge. Where will your journey take you today? 
-                                </p>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="baout-img">
-                            <img src="images/about-topodot.png" alt="">
-                        </div>
-                    </div>
-                </div>
-            </div>            
-        </div>
-        <div class="process-sec">
-            <div class="process-heading">
-                <h1>The <span><img src="images/process-logo.png" alt=""></span> Process</h1>
-            </div>
-            <div class="process-con">
-                <img src="images/topodot-products.png" alt="">
-            </div>
-        </div>
-        <div class="fundamental-sec cont-widh">
-            <div class="fundamental-heading row">
-                <div class="heading-lef col-md-6">
-                    <h3>TOPODOT</h3>
-                    <h1>The Process</h1>
-                </div>
-                <div class="heading-right col-md-6">
-                    <p class="partgraph">Basic & fundamental introduction to topography tools within a proven workflow. We provide the data and walk you through the project, </p>
-                </div>
-            </div>
-            <div class="fundamental-con">
-                <div class="row">
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header d-flex">
-                                <img src="images/icon-1.png" alt="">
-                                <h3 class="title">Introduction to topodot</h3>
-                            </div>
-                            <div class="card-body">
-                                <p class="card-text">It is a long established fact that a reader will be distracted by readable content of a page when looking at its layout</p>
-                                <a href="#" class="lernmore">Lern More</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header d-flex">
-                                <img src="images/icon-1.png" alt="">
-                                <h3 class="title">Introduction to topodot</h3>
-                            </div>
-                            <div class="card-body">
-                                <p class="card-text">It is a long established fact that a reader will be distracted by readable content of a page when looking at its layout</p>
-                                <a href="#" class="lernmore">Lern More</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header d-flex">
-                                <img src="images/icon-1.png" alt="">
-                                <h3 class="title">Introduction to topodot</h3>
-                            </div>
-                            <div class="card-body">
-                                <p class="card-text">It is a long established fact that a reader will be distracted by readable content of a page when looking at its layout</p>
-                                <a href="#" class="lernmore">Lern More</a>
-                            </div>
-                        </div>
-                    </div>
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="#compare">Extraction Lab</a>
+    <a href="#workflow">4-Stage Workflow</a>
+    <a href="#roi">ROI Calculator</a>
+    <a href="#demo">Request Demo</a>
+    <a href="page2.html">Documentation Archive</a>
+  </div>
 
-                </div>
-                <div class="row se-row justify-content-center">
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header d-flex">
-                                <img src="images/icon-1.png" alt="">
-                                <h3 class="title">Introduction to topodot</h3>
-                            </div>
-                            <div class="card-body">
-                                <p class="card-text">It is a long established fact that a reader will be distracted by readable content of a page when looking at its layout</p>
-                                <a href="#" class="lernmore">Lern More</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header d-flex">
-                                <img src="images/icon-1.png" alt="">
-                                <h3 class="title">Introduction to topodot</h3>
-                            </div>
-                            <div class="card-body">
-                                <p class="card-text">It is a long established fact that a reader will be distracted by readable content of a page when looking at its layout</p>
-                                <a href="#" class="lernmore">Lern More</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-            </div>
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas id="lidarStage" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div>
+          <span class="eyebrow">LiDAR Digital Twin Engineering</span>
+          <h1 class="hero-title">
+            <span class="line-mask"><span>Capture.</span></span>
+            <span class="line-mask"><span class="cyan">Extract.</span></span>
+            <span class="line-mask"><span>Engineer.</span></span>
+          </h1>
+          <p class="hero-lead">Turn billions of raw XYZ points into clean, survey-grade CAD breaklines, rail vectors, and BIM-ready bridge geometry inside MicroStation and Civil 3D.</p>
+          <div class="hero-actions">
+            <a href="#compare" class="btn btn-cyan">Inspect Point-Cloud Lab</a>
+            <a href="#roi" class="btn btn-ghost">Calculate Survey ROI</a>
+          </div>
         </div>
-    </main>
-    <footer>
-        <div class="top-footer">
-            <div class="cont-widh">
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="foo-con">
-                            <img src="images/TopoDOT Logo.png" alt="">
-                            <p>We are a software company based out of Winter Garden, FL. We make CAD software tools for our clients who extract 3D LiDAR data.</p>
-                            <ul>
-                                <li><a href=""><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href=""><i class="fa-brands fa-twitter"></i></a></li>
-                                <li><a href=""><i class="fa-brands fa-linkedin-in"></i></a></li>
-                                <li><a href=""><i class="fa-brands fa-youtube"></i></a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="sitemap">
-                            <h3>Sitemap</h3>
-                            <ul>
-                                <li><a href="index.html">Home</a></li>
-                                <li><a href="#">About Us</a></li>
-                                <li><a href="#">Contact</a></li>
-                                <li><a href="#">Applications</a></li>
-                                <li><a href="#">Pricing</a></li>
-                                <li><a href="#">Why TopoDOT?</a></li>
-                                <li><a href="#">TopoShare</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="resources">
-                            <h3>Resources</h3>
-                            <ul>
-                                <li><a href="#">University</a></li>
-                                <li><a href="#">Wiki</a></li>
-                                <li><a href="#">Technotes</a></li>
-                                <li><a href="#">Downloads</a></li>
-                                <li><a href="#">TopoShare Dashboard</a></li>
-                                <li><a href="#">TopoPlanner</a></li>
-                                <li><a href="#">TopoMission</a></li>
-                                <li><a href="#">News</a></li>
-                                <li><a href="#">Events</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="contcat-us">
-                            <h3>Contact Us</h3>
-                            <ul class="contact-list">
-                                <li><i class="fa-solid fa-location-dot"></i> <span> Seilduksgata 27E, 0553 Olso</span></li>
-                                <li><i class="fa-solid fa-phone"></i> <span>000-111-1234</span></li>
-                                <li><i class="fa-solid fa-envelope"></i> <span>info@TopoDOT.com</span></li>
-                            </ul>
-                        </div>
-                    </div>
-                    
-                </div>
-            </div>
-            
+
+        <aside class="hero-hud reveal-block" aria-label="Live point-cloud viewer telemetry">
+          <div class="hud-header">
+            <span>Live Mesh // Active</span>
+            <span id="hudModeLabel">BRIDGE</span>
+          </div>
+          <div class="hud-row"><span>Point Count</span><strong id="hudPts">14,400 PTS</strong></div>
+          <div class="hud-row"><span>Vertical Datum</span><strong>NAVD88 (US FT)</strong></div>
+          <div class="hud-row"><span>Extraction RMSE</span><strong style="color:var(--amber);">±1.8 mm</strong></div>
+          <div class="hud-row"><span>Renderer</span><strong id="hudRenderer">WebGL 3D</strong></div>
+          <div class="mode-pills" role="group" aria-label="Point cloud display mode">
+            <button type="button" class="mode-btn active" data-mode="bridge">Bridge</button>
+            <button type="button" class="mode-btn" data-mode="terrain">Terrain</button>
+            <button type="button" class="mode-btn" data-mode="thermal">Elevation</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BEFORE / AFTER POINT-CLOUD EXTRACTION SLIDER -->
+    <section class="band-dark" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">01 / Interactive Extraction Lab</span>
+            <h2 class="section-title">Raw Point Cloud vs.<br />CAD Vectorization</h2>
+          </div>
+          <p class="section-sub">Drag the laser divider across real mobile LiDAR corridor scans to compare unfiltered return intensity against TopoDOT® extracted breaklines and clearances.</p>
         </div>
-    </footer>
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-        crossorigin="anonymous"></script>
+
+        <div class="compare-tabs" role="tablist" aria-label="LiDAR dataset comparison">
+          <button type="button" class="compare-tab active" role="tab" aria-selected="true" data-dataset="tunnel">01 · Rail Tunnel Scan</button>
+          <button type="button" class="compare-tab" role="tab" aria-selected="false" data-dataset="bridge">02 · Bridge Girder Underpass</button>
+          <button type="button" class="compare-tab" role="tab" aria-selected="false" data-dataset="corridor">03 · Highway Breaklines</button>
+        </div>
+
+        <div class="compare-stage reveal-block" id="compareStage">
+          <div class="compare-layer layer-raw">
+            <img id="compareImgRaw" src="./images/video-03_03.png" alt="Raw LiDAR point cloud of rail tunnel" />
+          </div>
+          <div class="compare-layer layer-extracted" id="extractedLayer">
+            <img id="compareImgExt" src="./images/video-03_03.png" alt="TopoDOT vectorized CAD extraction overlay on rail tunnel" />
+            <svg class="cad-overlay" id="cadSvgOverlay" viewBox="0 0 1000 550" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="210,550 430,275 565,275 790,550" fill="none" stroke="#00F0FF" stroke-width="2" stroke-dasharray="8 4" />
+              <line x1="255" y1="550" x2="455" y2="295" stroke="#FFB800" stroke-width="2" />
+              <line x1="745" y1="550" x2="545" y2="295" stroke="#FFB800" stroke-width="2" />
+              <line x1="410" y1="145" x2="590" y2="145" stroke="#00F0FF" stroke-width="1.5" />
+              <circle cx="410" cy="145" r="5" fill="#00F0FF" />
+              <circle cx="590" cy="145" r="5" fill="#00F0FF" />
+              <rect x="430" y="106" width="140" height="28" fill="rgba(6,10,16,0.88)" stroke="#00F0FF" stroke-width="1" />
+              <text x="500" y="125" fill="#00F0FF" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">CLR 21.48 FT</text>
+            </svg>
+          </div>
+          <span class="compare-tag left" id="tagLeft">RAW LAS 1.4 INTENSITY</span>
+          <span class="compare-tag right" id="tagRight">CAD BREAKLINES + CLEARANCE</span>
+          <div class="compare-handle" id="compareHandle" role="slider" tabindex="0" aria-label="Comparison slider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50">
+            <div class="handle-knob">&harr;</div>
+          </div>
+        </div>
+        <div class="compare-caption">
+          <span id="compareMeta">Dataset: Rail Corridor MLS · 1,850 pts/m² · Gauge &amp; Catenary Extracted</span>
+          <span>Drag horizontally or use Left/Right arrow keys</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-STAGE SCROLLYTELLING ON CRISP SURVEY PAPER -->
+    <section class="band-paper" id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow dark">02 / Proven Production Pipeline</span>
+            <h2 class="section-title">The 4-Stage Automated<br />Extraction Process</h2>
+          </div>
+          <p class="section-sub">Engineered for transportation DOTs, rail operators, and heavy civil survey firms delivering auditable QA/QC outputs on tight project schedules.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-sticky reveal-block">
+            <div class="workflow-sticky-head">
+              <span id="stickyStageTag">STAGE 01 / 04</span>
+              <span id="stickyStageStatus">INGESTION PIPELINE</span>
+            </div>
+            <div class="workflow-diagram">
+              <img src="./images/topodot-products.png" alt="TopoDOT modular workflow diagram spanning ingestion, classification, extraction, and export" />
+            </div>
+            <dl class="stage-telemetry">
+              <div><dt>Throughput</dt><dd id="stThroughput">120M pts/sec</dd></div>
+              <div><dt>RMSE Target</dt><dd id="stAccuracy">±1.8 mm</dd></div>
+              <div><dt>Primary Format</dt><dd id="stFormat">LAS / LAZ / E57</dd></div>
+              <div><dt>QA/QC Check</dt><dd id="stQa">Tile Index + CRS</dd></div>
+            </dl>
+          </div>
+
+          <div class="stage-list" id="stageList">
+            <article class="stage-card active" data-stage="0">
+              <span class="stage-num">Stage 01 // Ingest &amp; Tile</span>
+              <h3>Ingest LAS 1.4, LAZ &amp; E57</h3>
+              <p>Stream terabyte-scale mobile, terrestrial, and aerial LiDAR scans without subsampling loss. Automatic spatial indexing checks coordinate reference systems, trajectory drift, and control point residuals.</p>
+              <div class="stage-chips">
+                <span class="stage-chip">LAS 1.4</span>
+                <span class="stage-chip">ASTM E57</span>
+                <span class="stage-chip">Zero Decimation</span>
+              </div>
+            </article>
+
+            <article class="stage-card" data-stage="1">
+              <span class="stage-num">Stage 02 // Classify</span>
+              <h3>Ground Classification &amp; Noise Filter</h3>
+              <p>Separate bare-earth terrain, overhead wires, foliage, guardrails, and passing vehicles in seconds. Intensity-weighted filtering isolates clean curb returns even through urban traffic occlusion.</p>
+              <div class="stage-chips">
+                <span class="stage-chip">Bare-Earth DTM</span>
+                <span class="stage-chip">Vehicle Strip</span>
+                <span class="stage-chip">Confidence Map</span>
+              </div>
+            </article>
+
+            <article class="stage-card" data-stage="2">
+              <span class="stage-num">Stage 03 // Vectorize</span>
+              <h3>Breakline &amp; Rail Vectorization</h3>
+              <p>Semi-automated cross-section templates fit curb lines, lane paint, top-of-rail geometry, overhead catenary wires, and bridge girder envelopes with real-time deviation heatmaps.</p>
+              <div class="stage-chips">
+                <span class="stage-chip">Top-of-Rail</span>
+                <span class="stage-chip">Edge of Pavement</span>
+                <span class="stage-chip">Clearance Envelope</span>
+              </div>
+            </article>
+
+            <article class="stage-card" data-stage="3">
+              <span class="stage-num">Stage 04 // Deliver</span>
+              <h3>Civil 3D &amp; MicroStation Export</h3>
+              <p>Publish clean, layered DGN, DWG, LandXML, and SHP deliverables natively into Bentley OpenRoads Designer and Autodesk Civil 3D with full QA/QC audit reports attached.</p>
+              <div class="stage-chips">
+                <span class="stage-chip">Bentley DGN</span>
+                <span class="stage-chip">AutoCAD DWG</span>
+                <span class="stage-chip">LandXML TIN</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="specs-grid reveal-block">
+          <div class="spec-box">
+            <div class="val">±1.8 mm</div>
+            <div class="lbl">Vertical RMSE</div>
+            <p>Validated across highway MLS and static bridge clearance audits.</p>
+          </div>
+          <div class="spec-box">
+            <div class="val">120M+</div>
+            <div class="lbl">Points Per Second</div>
+            <p>GPU-accelerated tiling keeps multi-billion point projects fluid.</p>
+          </div>
+          <div class="spec-box">
+            <div class="val">6.4×</div>
+            <div class="lbl">Faster Drafting</div>
+            <p>Measured vs. manual cross-section digitizing across DOT corridors.</p>
+          </div>
+          <div class="spec-box">
+            <div class="val">18+</div>
+            <div class="lbl">Native CAD Formats</div>
+            <p>LAS, LAZ, E57, PTS, DGN, DWG, LandXML, GIS Shapefile, GeoTIFF.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROI TIME-SAVINGS CALCULATOR -->
+    <section class="band-dark" id="roi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">03 / ROI Engineering Model</span>
+            <h2 class="section-title">Survey Time &amp;<br />Cost Savings Engine</h2>
+          </div>
+          <p class="section-sub">Estimate how many technician hours and project dollars your team saves by replacing manual CAD digitizing with TopoDOT® automated feature extraction.</p>
+        </div>
+
+        <div class="roi-shell reveal-block">
+          <div class="roi-controls">
+            <div class="roi-group">
+              <label for="milesRange">
+                <span>Corridor Survey Length</span>
+                <span class="val" id="milesVal">40 mi</span>
+              </label>
+              <input type="range" id="milesRange" min="5" max="500" step="5" value="40" />
+            </div>
+
+            <div class="roi-group">
+              <label><span>Point-Cloud Density Tier</span></label>
+              <div class="density-grid" role="group" aria-label="Point density tier">
+                <button type="button" class="density-btn active" data-tier="mobile">Mobile Corridor</button>
+                <button type="button" class="density-btn" data-tier="rail">High-Res Rail</button>
+                <button type="button" class="density-btn" data-tier="fusion">Aerial + Mobile</button>
+              </div>
+            </div>
+
+            <div class="roi-group">
+              <label for="rateRange">
+                <span>Blended Engineer Rate</span>
+                <span class="val" id="rateVal">$135 / hr</span>
+              </label>
+              <input type="range" id="rateRange" min="85" max="220" step="5" value="135" />
+            </div>
+          </div>
+
+          <div class="roi-output">
+            <div>
+              <span class="eyebrow">Projected Hours Saved</span>
+              <div class="roi-big" id="roiHoursSaved">768 hrs</div>
+              <div class="mono" style="font-size:13px;color:var(--amber);margin-top:8px;" id="roiMoneySaved">Est. Savings: $103,680 · 5.2× Faster Delivery</div>
+            </div>
+
+            <div class="bar-compare">
+              <div>
+                <div class="bar-row-head"><span>Manual CAD Digitizing</span><strong id="manualHrs">950 hrs</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--amber);"></div></div>
+              </div>
+              <div>
+                <div class="bar-row-head"><span>TopoDOT® Automated Pipeline</span><strong id="autoHrs">182 hrs</strong></div>
+                <div class="bar-track"><div class="bar-fill" id="autoBar" style="width:19%;background:var(--cyan);"></div></div>
+              </div>
+            </div>
+
+            <a href="#demo" class="btn btn-cyan">Book Benchmark Demo With Your Data</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO REQUEST -->
+    <section class="band-paper" id="demo">
+      <div class="container demo-layout">
+        <div>
+          <span class="eyebrow dark">04 / Technical Evaluation</span>
+          <h2 class="section-title">Run TopoDOT® On<br />Your Own Corridor</h2>
+          <p class="section-sub" style="margin-top:16px;">Schedule a live engineering walkthrough with a licensed surveyor. We process a sample tile from your LAS or E57 project and export directly to your CAD standards.</p>
+          <ul style="list-style:none;margin-top:28px;display:grid;gap:14px;font-family:var(--font-mono);font-size:13px;color:var(--ink-dark);">
+            <li>[01] Self-paced training library included</li>
+            <li>[02] MicroStation, OpenRoads &amp; Civil 3D templates</li>
+            <li>[03] Dedicated engineering support response &lt; 4 hrs</li>
+          </ul>
+        </div>
+
+        <div class="demo-card reveal-block">
+          <form id="demoForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="dName">Full Name *</label>
+              <input id="dName" type="text" required placeholder="Marcus Chen, PLS" />
+            </div>
+            <div class="field">
+              <label for="dEmail">Work Email *</label>
+              <input id="dEmail" type="email" required placeholder="m.chen@apexsurvey.com" />
+            </div>
+            <div class="field">
+              <label for="dOrg">Organization *</label>
+              <input id="dOrg" type="text" required placeholder="Apex Civil Geomatics" />
+            </div>
+            <div class="field">
+              <label for="dPlatform">Primary CAD Platform</label>
+              <select id="dPlatform">
+                <option value="Bentley OpenRoads / MicroStation">Bentley OpenRoads / MicroStation</option>
+                <option value="Autodesk Civil 3D">Autodesk Civil 3D</option>
+                <option value="Both Platforms">Both Platforms</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="dProject">Project Focus</label>
+              <textarea id="dProject" rows="3" placeholder="Highway corridor resurfacing, rail clearance survey, bridge digital twin..."></textarea>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-cyan" style="width:100%;background:var(--obsidian);color:var(--cyan);">Request Engineering Demo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="./images/TopoDOT Logo.png" alt="TopoDOT" style="height:34px;width:auto;margin-bottom:16px;" />
+          <p style="max-width:34ch;font-size:14px;">High-density LiDAR point-cloud extraction software and proven production workflows for transportation and civil infrastructure.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#compare">Extraction Lab</a></li>
+            <li><a href="#workflow">4-Stage Pipeline</a></li>
+            <li><a href="#roi">ROI Engine</a></li>
+            <li><a href="#demo">Request Demo</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="page2.html">Workflow Guide (Part 2)</a></li>
+            <li><a href="page3.html">Training Modules (Part 3)</a></li>
+            <li><a href="#demo">Schedule Sample Audit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Engineering Desk</h4>
+          <ul>
+            <li><a href="mailto:sales@topodot.com">sales@topodot.com</a></li>
+            <li><a href="tel:+14073624360">(407) 362-4360</a></li>
+            <li>Orlando, FL · Global Licensing</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 TopoDOT®. All rights reserved.</span>
+        <span>DATUM: NAVD88 · LAS 1.4 COMPLIANT</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <strong id="toastTitle">Confirmed</strong>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // MOBILE MENU
+      const mobileToggle = document.getElementById('mobileToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileToggle.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('open');
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
+        mobileToggle.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        mobileDrawer.classList.remove('open');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      }));
+
+      // TOAST
+      const toast = document.getElementById('toast');
+      let toastTimer;
+      function showToast(title, msg) {
+        document.getElementById('toastTitle').textContent = title;
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
+      }
+
+      // ---------- BEFORE / AFTER SLIDER ----------
+      const datasets = {
+        tunnel: {
+          img: './images/video-03_03.png',
+          alt: 'LiDAR rail tunnel scan showing tracks, walls, and overhead catenary',
+          left: 'RAW LAS 1.4 INTENSITY',
+          right: 'CAD BREAKLINES + CLEARANCE',
+          meta: 'Dataset: Rail Corridor MLS · 1,850 pts/m² · Gauge & Catenary Extracted',
+          svg: `
+            <polyline points="210,550 430,275 565,275 790,550" fill="none" stroke="#00F0FF" stroke-width="2" stroke-dasharray="8 4" />
+            <line x1="255" y1="550" x2="455" y2="295" stroke="#FFB800" stroke-width="2" />
+            <line x1="745" y1="550" x2="545" y2="295" stroke="#FFB800" stroke-width="2" />
+            <line x1="410" y1="145" x2="590" y2="145" stroke="#00F0FF" stroke-width="1.5" />
+            <circle cx="410" cy="145" r="5" fill="#00F0FF" /><circle cx="590" cy="145" r="5" fill="#00F0FF" />
+            <rect x="430" y="106" width="140" height="28" fill="rgba(6,10,16,0.88)" stroke="#00F0FF" />
+            <text x="500" y="125" fill="#00F0FF" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">CLR 21.48 FT</text>
+          `
+        },
+        bridge: {
+          img: './images/BridgeTest8.png',
+          alt: 'LiDAR bridge girder underpass point cloud',
+          left: 'UNFILTERED UNDERPASS SCAN',
+          right: 'GIRDER SOFFIT VECTOR MODEL',
+          meta: 'Dataset: Interstate Overpass TLS · ±1.4 mm Girder Clearance Verified',
+          svg: `
+            <line x1="120" y1="220" x2="880" y2="220" stroke="#00F0FF" stroke-width="2" />
+            <line x1="210" y1="220" x2="210" y2="410" stroke="#FFB800" stroke-width="2" stroke-dasharray="6 4" />
+            <line x1="790" y1="220" x2="790" y2="410" stroke="#FFB800" stroke-width="2" stroke-dasharray="6 4" />
+            <rect x="415" y="176" width="170" height="28" fill="rgba(6,10,16,0.9)" stroke="#FFB800" />
+            <text x="500" y="195" fill="#FFB800" font-family="JetBrains Mono, monospace" font-size="13" text-anchor="middle">SOFFIT 16.92 FT</text>
+            <rect x="140" y="425" width="720" height="6" fill="none" stroke="#00F0FF" stroke-width="1.5" />
+          `
+        },
+        corridor: {
+          img: './images/about-topodot.png',
+          alt: 'Highway corridor photo overlaid with extracted cyan LiDAR breaklines',
+          left: 'UNCLASSIFIED CORRIDOR',
+          right: 'CURB + LANE BREAKLINES',
+          meta: 'Dataset: Urban Arterial Corridor · 4.2 mi Extracted in 3.5 hrs',
+          svg: `
+            <polyline points="85,550 510,210 615,210 920,550" fill="none" stroke="#00F0FF" stroke-width="2.2" />
+            <polyline points="355,550 555,220" fill="none" stroke="#FFB800" stroke-width="2" stroke-dasharray="7 4" />
+            <rect x="650" y="160" width="210" height="30" fill="rgba(6,10,16,0.88)" stroke="#00F0FF" />
+            <text x="755" y="180" fill="#00F0FF" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">DTM SLOPE: 2.04%</text>
+          `
+        }
+      };
+
+      const stage = document.getElementById('compareStage');
+      const extractedLayer = document.getElementById('extractedLayer');
+      const handle = document.getElementById('compareHandle');
+      let sliderPct = 50;
+
+      function setSlider(pct) {
+        sliderPct = Math.max(5, Math.min(95, pct));
+        extractedLayer.style.clipPath = `inset(0 0 0 ${sliderPct}%)`;
+        handle.style.left = `${sliderPct}%`;
+        handle.setAttribute('aria-valuenow', String(Math.round(sliderPct)));
+      }
+
+      function pointerToPct(clientX) {
+        const rect = stage.getBoundingClientRect();
+        return ((clientX - rect.left) / rect.width) * 100;
+      }
+
+      let dragging = false;
+      stage.addEventListener('pointerdown', e => {
+        dragging = true;
+        stage.setPointerCapture(e.pointerId);
+        setSlider(pointerToPct(e.clientX));
+      });
+      stage.addEventListener('pointermove', e => { if (dragging) setSlider(pointerToPct(e.clientX)); });
+      stage.addEventListener('pointerup', () => { dragging = false; });
+      stage.addEventListener('pointercancel', () => { dragging = false; });
+      handle.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') setSlider(sliderPct - 5);
+        if (e.key === 'ArrowRight') setSlider(sliderPct + 5);
+      });
+
+      document.querySelectorAll('.compare-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const d = datasets[tab.dataset.dataset];
+          document.querySelectorAll('.compare-tab').forEach(t => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          document.getElementById('compareImgRaw').src = d.img;
+          document.getElementById('compareImgRaw').alt = d.alt;
+          document.getElementById('compareImgExt').src = d.img;
+          document.getElementById('compareImgExt').alt = d.alt;
+          document.getElementById('tagLeft').textContent = d.left;
+          document.getElementById('tagRight').textContent = d.right;
+          document.getElementById('compareMeta').textContent = d.meta;
+          document.getElementById('cadSvgOverlay').innerHTML = d.svg;
+        });
+      });
+
+      // ---------- 4-STAGE INTERACTIVE WORKFLOW ----------
+      const stageMeta = [
+        { tag: 'STAGE 01 / 04', status: 'INGESTION PIPELINE', tp: '120M pts/sec', acc: '±1.8 mm', fmt: 'LAS / LAZ / E57', qa: 'Tile Index + CRS' },
+        { tag: 'STAGE 02 / 04', status: 'NOISE & GROUND FILTER', tp: '85M pts/sec', acc: '99.2% Class', fmt: 'DTM + Intensity', qa: 'Control Check' },
+        { tag: 'STAGE 03 / 04', status: 'FEATURE VECTORIZATION', tp: '6.4× Manual', acc: '±1.4 mm Fit', fmt: '3D Breaklines', qa: 'Residual Heatmap' },
+        { tag: 'STAGE 04 / 04', status: 'CAD / BIM EXPORT', tp: '1-Click Batch', acc: 'DOT Compliant', fmt: 'DGN / DWG / XML', qa: 'Full Audit PDF' }
+      ];
+      const stageCards = document.querySelectorAll('.stage-card');
+      function selectStage(idx) {
+        stageCards.forEach((c, i) => c.classList.toggle('active', i === idx));
+        const m = stageMeta[idx];
+        document.getElementById('stickyStageTag').textContent = m.tag;
+        document.getElementById('stickyStageStatus').textContent = m.status;
+        document.getElementById('stThroughput').textContent = m.tp;
+        document.getElementById('stAccuracy').textContent = m.acc;
+        document.getElementById('stFormat').textContent = m.fmt;
+        document.getElementById('stQa').textContent = m.qa;
+      }
+      stageCards.forEach((card, i) => card.addEventListener('click', () => selectStage(i)));
+
+      // ---------- ROI CALCULATOR ----------
+      const milesRange = document.getElementById('milesRange');
+      const rateRange = document.getElementById('rateRange');
+      const densityBtns = document.querySelectorAll('.density-btn');
+      const tierHrsPerMile = { mobile: 23.75, rail: 34.5, fusion: 28.0 };
+      const tierAutoRatio = { mobile: 0.19, rail: 0.16, fusion: 0.21 };
+      let currentTier = 'mobile';
+
+      function updateROI() {
+        const miles = Number(milesRange.value);
+        const rate = Number(rateRange.value);
+        document.getElementById('milesVal').textContent = `${miles} mi`;
+        document.getElementById('rateVal').textContent = `$${rate} / hr`;
+
+        const manual = Math.round(miles * tierHrsPerMile[currentTier]);
+        const auto = Math.max(4, Math.round(manual * tierAutoRatio[currentTier]));
+        const savedHrs = manual - auto;
+        const savedMoney = savedHrs * rate;
+        const mult = (manual / auto).toFixed(1);
+
+        document.getElementById('roiHoursSaved').textContent = `${savedHrs.toLocaleString()} hrs`;
+        document.getElementById('roiMoneySaved').textContent = `Est. Savings: $${savedMoney.toLocaleString()} · ${mult}× Faster Delivery`;
+        document.getElementById('manualHrs').textContent = `${manual.toLocaleString()} hrs`;
+        document.getElementById('autoHrs').textContent = `${auto.toLocaleString()} hrs`;
+        document.getElementById('autoBar').style.width = `${Math.max(6, Math.round((auto / manual) * 100))}%`;
+      }
+      milesRange.addEventListener('input', updateROI);
+      rateRange.addEventListener('input', updateROI);
+      densityBtns.forEach(btn => btn.addEventListener('click', () => {
+        currentTier = btn.dataset.tier;
+        densityBtns.forEach(b => b.classList.toggle('active', b === btn));
+        updateROI();
+      }));
+      updateROI();
+
+      // ---------- DEMO FORM ----------
+      document.getElementById('demoForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target;
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        const ref = `TD-${Math.floor(1000 + Math.random() * 9000)}`;
+        const name = document.getElementById('dName').value.trim();
+        form.reset();
+        showToast(`Demo Scheduled · ${ref}`, `Thanks ${name}. Our survey engineering team will reach out within 4 business hours.`);
+      });
+
+      // ---------- REAL-TIME THREE.JS LIDAR POINT CLOUD (+ 2D FALLBACK) ----------
+      let pointMode = 'bridge';
+      const hudModeLabel = document.getElementById('hudModeLabel');
+      const hudRenderer = document.getElementById('hudRenderer');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+
+      function initPointCloud() {
+        const canvas = document.getElementById('lidarStage');
+        const cols = 120, rows = 120;
+        const count = cols * rows;
+
+        // Check WebGL & Three.js availability
+        let useThree = false;
+        let renderer, scene, camera, points, geom, baseHeights;
+        if (window.THREE) {
+          try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x060A10, 0.013);
+            camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 240);
+            camera.position.set(14, 17, 46);
+            camera.lookAt(0, 1, 0);
+
+            geom = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            baseHeights = new Float32Array(count);
+
+            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.PointsMaterial({
+              size: 0.42,
+              vertexColors: true,
+              transparent: true,
+              opacity: 0.9,
+              sizeAttenuation: true
+            });
+            points = new THREE.Points(geom, mat);
+            scene.add(points);
+            useThree = true;
+          } catch (err) {
+            useThree = false;
+          }
+        }
+
+        function buildGeometry(mode) {
+          if (!useThree) return;
+          const pos = geom.attributes.position.array;
+          const col = geom.attributes.color.array;
+          let i = 0;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const nx = (c / (cols - 1)) * 2 - 1;
+              const nz = (r / (rows - 1)) * 2 - 1;
+              const x = nx * 42;
+              const z = nz * 42;
+              let y = 0;
+
+              const canyon = -Math.exp(-nx * nx * 6.5) * 4.2 + Math.sin(nx * 4.2) * Math.cos(nz * 3.1) * 2.2;
+              const isBridgeDeck = Math.abs(nx) < 0.16;
+              const arch = Math.cos(nz * 1.45) * 5.2;
+
+              if (mode === 'bridge') {
+                if (isBridgeDeck) {
+                  y = 5.4 + Math.cos(nz * 1.0) * 1.6;
+                } else if (Math.abs(nx) < 0.19 && Math.abs(Math.sin(nz * 8)) > 0.72) {
+                  y = 5.4 + Math.cos(nz * 1.0) * 1.6 + 1.8; // piers/cables
+                } else {
+                  y = canyon;
+                }
+              } else if (mode === 'terrain') {
+                y = Math.sin(nx * 3.4) * Math.cos(nz * 2.8) * 5.4 + Math.sin((nx + nz) * 6) * 0.9;
+              } else {
+                y = arch * 0.7 + Math.sin(nx * 5.2) * 3.4 + canyon * 0.65;
+              }
+
+              pos[i * 3] = x;
+              pos[i * 3 + 1] = y;
+              pos[i * 3 + 2] = z;
+              baseHeights[i] = y;
+
+              const hNorm = Math.max(0, Math.min(1, (y + 5.5) / 13.5));
+              if (mode === 'thermal') {
+                col[i * 3] = hNorm * 1.0;
+                col[i * 3 + 1] = hNorm > 0.55 ? 0.72 : 0.94;
+                col[i * 3 + 2] = 1 - hNorm * 0.85;
+              } else {
+                // Cyan low-to-mid, Amber high bridge/ridges
+                const isHigh = hNorm > 0.72;
+                col[i * 3] = isHigh ? 1.0 : 0.0;
+                col[i * 3 + 1] = isHigh ? 0.72 : 0.58 + hNorm * 0.36;
+                col[i * 3 + 2] = isHigh ? 0.08 : 0.78 + hNorm * 0.22;
+              }
+              i++;
+            }
+          }
+          geom.attributes.position.needsUpdate = true;
+          geom.attributes.color.needsUpdate = true;
+        }
+
+        if (useThree) {
+          hudRenderer.textContent = 'WebGL 3D';
+          buildGeometry(pointMode);
+
+          let mouseX = 0, mouseY = 0, scrollPct = 0;
+          window.addEventListener('mousemove', e => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+          });
+          window.addEventListener('scroll', () => {
+            scrollPct = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+          }, { passive: true });
+          window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+          });
+
+          modeBtns.forEach(btn => btn.addEventListener('click', () => {
+            pointMode = btn.dataset.mode;
+            hudModeLabel.textContent = pointMode.toUpperCase();
+            modeBtns.forEach(b => b.classList.toggle('active', b === btn));
+            buildGeometry(pointMode);
+          }));
+
+          let t = 0;
+          const renderFrame = () => {
+            t += 0.012;
+            points.rotation.y = t * 0.14 + mouseX * 0.24;
+            points.rotation.x = 0.1 + mouseY * 0.12 + scrollPct * 0.25;
+            renderer.render(scene, camera);
+            if (!reducedMotion) requestAnimationFrame(renderFrame);
+          };
+          renderFrame();
+        } else {
+          // Graceful 2D Canvas Fallback
+          hudRenderer.textContent = 'Canvas 2D';
+          const ctx = canvas.getContext('2d');
+          function draw2D() {
+            const w = canvas.width = window.innerWidth;
+            const h = canvas.height = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+            for (let gx = -18; gx <= 18; gx++) {
+              for (let gz = 2; gz <= 32; gz++) {
+                const elev = Math.sin(gx * 0.35) * Math.cos(gz * 0.25) * 2.5;
+                const px = w * 0.58 + (gx * 340) / gz;
+                const py = h * 0.52 + ((elev + 6) * 220) / gz - 140;
+                ctx.fillStyle = elev > 1.2 ? 'rgba(255,184,0,0.85)' : 'rgba(0,240,255,0.65)';
+                ctx.fillRect(px, py, 2, 2);
+              }
+            }
+          }
+          draw2D();
+          window.addEventListener('resize', draw2D);
+        }
+      }
+
+      if (window.THREE) initPointCloud();
+      else window.addEventListener('load', initPointCloud, { once: true });
+
+      // ---------- LENIS + GSAP ----------
+      function initMotion() {
+        if (reducedMotion || !window.gsap) return;
+        if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+        if (window.Lenis) {
+          const lenis = new Lenis({
+            duration: 1.05,
+            easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
+            prevent: (node) => !!node.closest('[data-lenis-prevent], .overflow-y-auto, pre, modal, dialog')
+          });
+          if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => lenis.raf(time * 1000));
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        gsap.from('.hero-title .line-mask > span', {
+          yPercent: 105,
+          autoAlpha: 0,
+          duration: 0.9,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility'
+        });
+
+        gsap.utils.toArray('.reveal-block').forEach(el => {
+          gsap.from(el, {
+            autoAlpha: 0,
+            y: 28,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+          });
+        });
+
+        // Update active workflow card on scroll
+        stageCards.forEach((card, i) => {
+          if (window.ScrollTrigger) {
+            ScrollTrigger.create({
+              trigger: card,
+              start: 'top 62%',
+              end: 'bottom 38%',
+              onEnter: () => selectStage(i),
+              onEnterBack: () => selectStage(i)
+            });
+          }
+        });
+      }
+      if (window.gsap) initMotion();
+      else window.addEventListener('load', initMotion, { once: true });
+    });
+  </script>
 </body>
 </html>
